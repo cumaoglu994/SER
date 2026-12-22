@@ -10,16 +10,21 @@ from threadpoolctl import threadpool_limits
 from sklearn.metrics import f1_score, confusion_matrix
 
 from stage14_final import combine, gram, train, splits, load_data, LABELS
-from stage14_predict import features, encoder
+from stage14_predict import waveform_features, encoder
 from stage6_features import load_encoder, LAYERS
 from veri_hazirla import preprocess, RAW
 
 
 @torch.inference_mode()
 def encode(path,names,base,hubert):
-    b=features(path,names,base)
     x,sr=sf.read(path,always_2d=True)
-    x=preprocess(x.mean(1),sr).astype(np.float32)/32768
+    return encode_waveform(x.mean(1),sr,names,base,hubert)
+
+
+@torch.inference_mode()
+def encode_waveform(raw,sr,names,base,hubert):
+    b=waveform_features(raw,sr,names,base)
+    x=preprocess(raw,sr).astype(np.float32)/32768
     x=(x-x.mean())/np.sqrt(x.var()+1e-7)
     h=hubert(torch.from_numpy(x[None]),output_hidden_states=True).hidden_states
     pooled=torch.stack([torch.cat([h[i].mean(1),h[i].std(1,correction=0)],1) for i in LAYERS],1)

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuyguLab · Türkçe konuşma analizi</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header><div class="wrap bar"><div class="brand"><svg viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="13" fill="#6247e7"/><path d="M9 18v5m5.5-10v14M20 8v24m5.5-17v10M31 18v4" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>Duygu<span>Lab</span></div>
+<div id="health">Bağlanıyor</div><button id="expand" aria-label="Tam ekran" title="Tam ekran" data-icon="expand"></button></div></header>
+<main class="wrap">
+<div class="intro"><div><h1>Konuşmada duygu tanıma</h1><p>Türkçe konuşma · Emotion2Vec+ Base ve HuBERT</p></div><button id="about" data-icon="info">Model hakkında</button></div>
+<div class="panels">
+<section class="input card">
+<div id="tabs"><button data-icon="mic" aria-pressed="true" id="mic">Mikrofon</button><button data-icon="file" id="file" aria-pressed="false">Ses dosyası</button></div>
+<div id="display">
+<div class="meta"><b id="state">Mikrofon kapalı</b><time id="timer">00:00</time></div>
+<canvas id="wave" aria-label="Ses dalgası"></canvas>
+<div id="drop" hidden><span data-icon="upload"></span><b>Ses dosyasını buraya bırakın</b><small>WAV, MP3 veya M4A · En fazla 60 sn</small></div>
+<div id="hint">Başlatın ve kısa bir ifade söyleyin.</div>
+</div>
+<input type="file" id="picker" hidden accept="audio/*,.wav,.mp3,.m4a,.flac">
+<div class="controls"><button id="action" class="primary" data-icon="mic" disabled>Mikrofonu başlat</button><button id="reset" title="Oturumu temizle" aria-label="Oturumu temizle" data-icon="reset"></button></div>
+<div id="notice" role="status" hidden></div>
+<div class="privacy" data-icon="shield">Ses bu bilgisayarda işlenir ve diske kaydedilmez.</div>
+</section>
+<section class="card output">
+<div class="line"><h2>Model tahmini</h2><span id="timing">Beklemede</span></div>
+<div id="hero" aria-live="polite"><div id="orb"></div><div><h3 id="result">Ses bekleniyor</h3><p id="source">Henüz bir kayıt analiz edilmedi.</p></div></div>
+<div class="line sub"><span>DUYGU</span><span>KARAR SKORU</span></div>
+<div id="bars"></div>
+<div class="note">En yüksek skor tahmini belirler. Skorlar olasılık değildir.</div>
+</section>
+</div>
+<section class="card samples" id="samples" hidden>
+<div class="line"><h2>Örnek kayıtlar</h2><label>Sözcük <select id="word" aria-label="Sözcük"></select></label></div>
+<p>TurEV-DB · Konuşmacı 1984 eğitim dışında tutuldu. Etiketler veri setine aittir.</p>
+<div id="clips"></div></section>
+<section id="history" class="card" hidden><div class="line"><h2>Son tahminler</h2><button id="clear">Listeyi temizle</button></div><div id="list"></div></section>
+<footer>Bu deneysel model sesin dört duygu sınıfından hangisine benzediğini tahmin eder. Kişinin gerçek ruh hâlini belirlemez.</footer>
+</main>
+<dialog id="details"><div class="line"><h2>Model hakkında</h2><button id="close" data-icon="x" aria-label="Kapat"></button></div>
+<p>Emotion2Vec+ Base ve HuBERT ses özelliklerini çekirdek ridge sınıflandırıcısı birleştirir. Dil modeli veya metin dökümü kullanılmaz.</p>
+<h3>%80,58 · İç içe LOSO</h3><p>TurEV-DB üzerinde 1.735 tek sözcüklük kayıttan 1.398’i doğru sınıflandırıldı. Altı konuşmacı sırayla test için ayrıldı. Bu sonuç canlı ortamdaki doğruluğu garanti etmez.</p>
+<p><b>Canlı ve dosya</b> · Tüm kayıtlarla eğitilmiş, eşit ağırlıklı iki ses sürümlü model kullanılır. Uzun sesler en fazla üç saniyelik parçalara ayrılır. Dosya sonucu karar skorlarının süre ağırlıklı ortalamasıdır.</p>
+<p><b>Örnekler</b> · Gösterim için seçilen kayıtlar kendi dış kat modeliyle tekrar işlenir. İki sözcüğün sonuçlarından genel başarı oranı çıkarılamaz.</p>
+<p>Sessiz ortamda, mikrofona yakın ve kısa konuşun. Sesin yüksekliği, gürültü ve kayıt cihazı tahmini etkileyebilir.</p></dialog>
+</body></html>

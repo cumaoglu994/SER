@@ -11,7 +11,10 @@ from veri_hazirla import preprocess
 
 def features(path, names, session):
     raw,sr=sf.read(path,always_2d=True)
-    raw=raw.mean(axis=1)
+    return waveform_features(raw.mean(axis=1),sr,names,session)
+
+
+def waveform_features(raw,sr,names,session):
     pcm=preprocess(raw,sr)
     if len(pcm)<3200:
         raise ValueError("Ses çok kısa")
