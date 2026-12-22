@@ -1,0 +1,7 @@
+fold,views,weight,inner_correct,inner_n,correct,n
+1,pad-raw,0.4,1270,1585,140,150
+2,raw-pair,0.2,1150,1407,251,328
+3,original,0.5,1150,1407,262,328
+4,original,0.5,1143,1407,266,328
+5,final,0.4,1126,1407,271,328
+6,original,0.4,1203,1462,201,273
