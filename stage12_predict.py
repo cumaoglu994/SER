@@ -23,13 +23,19 @@ def score(bundle,e,h,b):
 
 
 @torch.inference_mode()
-def single(bundle,pcm):
-    e=segments(frames(encoder(),pcm)).unsqueeze(0)
+def encode_pcm(pcm,large,hubert,base):
+    e=segments(frames(large,pcm)).unsqueeze(0)
     x=pcm.astype(np.float32)/32768
     x=(x-x.mean())/np.sqrt(x.var()+1e-7)
-    hidden=load_encoder(False)(torch.from_numpy(x[None,:]),output_hidden_states=True).hidden_states
+    hidden=hubert(torch.from_numpy(x[None,:]),output_hidden_states=True).hidden_states
     h=torch.stack([torch.cat([hidden[k].mean(1),hidden[k].std(1,correction=0)],1) for k in LAYERS],1)
-    b=torch.from_numpy(embed(base_encoder(),pcm))[None,:]
+    b=torch.from_numpy(embed(base,pcm))[None,:]
+    return e,h,b
+
+
+@torch.inference_mode()
+def single(bundle,pcm):
+    e,h,b=encode_pcm(pcm,encoder(),load_encoder(False),base_encoder())
     return score(bundle,e,h,b).mean(0)[0]
 
 

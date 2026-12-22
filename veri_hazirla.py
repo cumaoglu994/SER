@@ -21,10 +21,10 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def preprocess(x):
+def preprocess(x, sample_rate=44100):
     if not len(x) or not np.isfinite(x).all() or np.ptp(x) == 0:
         raise ValueError("Boş, sabit veya geçersiz ses")
-    y = resample_poly(x, 160, 441)
+    y = resample_poly(x, 16000, sample_rate)
     # 20 ms çerçeve, 10 ms adım. En yüksek RMS değerinin 40 dB altı.
     frames = np.lib.stride_tricks.sliding_window_view(np.pad(y, 160), 320)[::160]
     rms = np.sqrt(np.mean(frames ** 2, axis=1))
