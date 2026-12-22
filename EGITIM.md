@@ -54,3 +54,36 @@ Bu deney kayıt bazlı beş dış katı korur. Her dış eğitim kümesi kendi i
 Adayların parametre sırası GRID içinde özellik sayısı, en fazla yaprak, öğrenme oranı, L2 katsayısı, her bölmede değerlendirilen özellik oranı, yaprak başına en az örnek ve kutu sayısıdır. Dış testte single sütunu tohum 42 ile seçilen tek modeli, prediction sütunu aynı ayardaki 42–48 tohumlarının olasılık ortalamasını gösterir. Başlangıç modeli seçilirse tek model kullanılır. Dış test verilerine göre parametre seçilmez.
 
 runs altındaki hgb-opt-record dizininde inner_1.csv ile inner_5.csv arasındaki dosyalar seçim puanlarını tutar. inner_full.csv tüm kayıtlarla üretilecek modelin ayar seçimi içindir. Bu puanlar test sonucu değildir. metrics.json içindeki folds ve full alanları sırasıyla aday numarası ve yineleme sayısı çiftlerini içerir. Tam veriyle eğitilmiş model değerlendirme dışında tutulur. test_hgb son tamamlanmış deneyde seçimlerin, tahminlerin ve kayıtlı modelin tutarlılığını sınar.
+
+## Dört modelle Stacking
+
+Python 3.14 ortamında SER dizininden çalışın. Mevcut .venv bu bilgisayardaki kurulu bilimsel paketleri kullanıyor. Yeni kurulumda `python3 -m venv .venv` ve `.venv/bin/python -m pip install -r requirements-stack.txt` yeterlidir. macOS başlatıcısı sklearn paketinde mevcutsa libomp.dylib yolunu yalnızca ilgili süreç için tanımlar.
+
+```sh
+sh stack_python.sh stacking.py
+# Aşağıdaki dizini eğitim çıktısında yazdırılan dizinle değiştirin.
+sh stack_python.sh stack_log.py runs/20261222-181939-stack-record
+sh stack_python.sh -m unittest -v test_tez test_hgb test_stack
+```
+
+Stacking, TurEV-DB hazır özniteliklerini kullanır. Beş dış katın her birinde 1.388 eğitim örneği üç iç kata ayrılır. Taban modeller bir iç katı dışarıda bırakarak o kat için dört sınıf olasılığı üretir. Böylece her kayıt için toplam 16 sütun elde edilir. İlk lojistik regresyon ham olasılıkları kullanır. İkinci sürüm olasılıkları en az 1e-7 ile sınırlayıp logaritmasını alır, iç tahminlerde standartlaştırır ve ayrı bir lojistik regresyon eğitir. İki yöntemde de dış test için taban modeller dış eğitim kümesinin tamamında yeniden eğitilir.
+
+Her inner dosyasında ids manifestteki sıfır tabanlı satır numaralarıdır. fold iç doğrulama katıdır. outer dosyaları dış test olasılıklarını içerir. Sınıf sırası Happy, Sad, Calm, Angry şeklindedir. config.json model ayarlarını içerir. full_model.joblib dört taban modeli ve ham olasılıkları kullanan üst modeli saklar. log_meta.joblib aynı tabanlarla kullanılacak ikinci üst modeldir. Bu dosyalar bütün veride üretildiğinden kayıtlı modellerin eğitim kümesi tahminlerini performans ölçümü için kullanmayın.
+
+Yerel modelleri yükleme örneği (stack_python.sh üzerinden çalıştırın)
+
+```python
+from pathlib import Path
+import joblib
+import numpy as np
+from egit import load_data
+from stack_models import predict
+
+folder = Path("runs/20261222-181939-stack-record")
+bundle = joblib.load(folder / "full_model.joblib")
+df, X, columns, _ = load_data()
+np.testing.assert_array_equal(columns, bundle["columns"])
+meta = bundle["meta"]  # Alternatif olarak joblib.load(folder / "log_meta.joblib")
+p = predict(bundle["base"], meta, X[:1])["stacking"][0]
+print(dict(zip(bundle["labels"], p)))
+```
