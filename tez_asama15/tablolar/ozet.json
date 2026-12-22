@@ -1,0 +1,11 @@
+{
+  "accuracy_delta": 0.029971181556195964,
+  "corrected": 153,
+  "regressed": 101,
+  "both_correct": 1245,
+  "both_wrong": 236,
+  "permutations": 64,
+  "two_sided_p": 0.15625,
+  "macro_auc": 0.9442910116608223,
+  "macro_ap": 0.8648598248217099
+}
