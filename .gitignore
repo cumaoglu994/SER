@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 
 /data/raw/ITUDB/
+
+/emotion.khidmatgo.com.zip
+/emotion.khidmatgo.com.tmp

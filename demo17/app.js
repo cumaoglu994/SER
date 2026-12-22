@@ -124,14 +124,14 @@ function fail(e,id){
 }
 async function request(samples,rate,key){
   const response=await fetch(key?'/demo/'+key:'/analyze',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Rate':String(rate)},body:samples,signal:abort.signal})
-  const data=await response.json()
-  if(!response.ok)throw new Error(data.error||'Yerel model yanıt vermedi.')
+  const data=await response.json().catch(()=>{throw new Error('Sunucu yanıt vermedi. Lütfen tekrar deneyin.')})
+  if(!response.ok)throw new Error(data.error||'Model yanıt vermedi.')
   return data
 }
 async function microphone(){
   const id=start('İzin bekleniyor')
   try{
-    if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)throw new Error('Güncel Chrome veya Safari ile yerel adresi açın.')
+    if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)throw new Error('Güncel Chrome veya Safari ile güvenli bir bağlantı üzerinden açın.')
     ctx=new AudioContext({sampleRate:48000});await ctx.resume()
     if(id!==epoch)return
     const input=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:false}})
@@ -275,10 +275,11 @@ $('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.e
 window.addEventListener('pagehide',()=>{cancel();idle()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy){cancel();idle()}})
 switchMode('mic')
-fetch('/status').then(r=>r.json()).then(data=>{
+fetch('/status').then(r=>{if(!r.ok)throw new Error();return r.json()}).then(data=>{
+  if(!Array.isArray(data.samples))throw new Error()
   meta=data;ready=true;$('health').className='ok';$('health').textContent='Model hazır';button()
   if(data.samples.length){
     Object.entries(meta.words).forEach(([key,label])=>{if(meta.samples.some(v=>v.startsWith(key+'-')))$('word').add(new Option(label,key))})
     renderSamples();$('samples').hidden=false
   }
-}).catch(()=>{$('health').textContent='Bağlantı yok';message('Yerel uygulamayı başlatın ve sayfayı yenileyin.')})
+}).catch(()=>{$('health').textContent='Bağlantı yok';message('Model bağlantısı kurulamadı. Biraz sonra sayfayı yenileyin.')})

@@ -30,7 +30,7 @@ LOCK=Lock()
 
 
 class Recognizer:
-    def __init__(self):
+    def __init__(self, *, include_examples=True):
         torch.set_num_threads(3)
         self.encoders=encoder(),load_encoder(False)
         import pandas as pd
@@ -44,6 +44,9 @@ class Recognizer:
             self.gamma=float(m['gamma'])
             ref=combine(f['base'],f['hubert'],self.weight)
             self.full=(ref,m['alpha'])
+        self.examples={}
+        if not include_examples:
+            return
         # The built-in recordings use the original held-out speaker fold.
         choice=json.loads((BASE/'runs/stage14-selection/report.json').read_text())['choices']['4']
         if (choice['speaker'],choice['views'],choice['weight'],self.names)!=('1984','pad-raw',self.weight,['pad','original']):
@@ -52,7 +55,6 @@ class Recognizer:
         assert ids.sum()==1407 and (d.speaker_fold.values[~ids]==4).all()
         x=ref[ids]
         self.demo=(x,train(gram(x,x,self.gamma),d.label.values[ids],.25))
-        self.examples={}
         for key,path in SAMPLES.items():
             if path.is_file():
                 self.examples[key]=path.read_bytes()
