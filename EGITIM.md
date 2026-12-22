@@ -41,3 +41,16 @@ print(bundle["model"].predict(X[:1]))  # Yalnızca yükleme örneği
 ```
 
 Üretilen sesler ve deney dizinleri yerel tutulur. Git bu dosyaları izlemez.
+
+## HistGradientBoosting optimizasyonu
+
+```sh
+python3 hgb_optimize.py
+python3 -m unittest -v test_tez test_hgb
+```
+
+Bu deney kayıt bazlı beş dış katı korur. Her dış eğitim kümesi kendi içinde üçe bölünür. Başlangıç modeli ve altı yeni ayar ailesinin 60, 110 ve 160 yinelemedeki tahminleri toplam 19 aday oluşturur. Aynı eğitim sırasında ara tahminler alınır. İç doğrulamada doğru tahmin sayısı en yüksek aday seçilir. Eşitlikte düşük aday numarası, ardından az yineleme tercih edilir. ANOVA F puanına göre 320 veya 640 veya 800 özellik seçimi yalnız ilgili eğitim bölümünde yapılır. Tüm özellikleri kullanan adaylar da yarışır.
+
+Adayların parametre sırası GRID içinde özellik sayısı, en fazla yaprak, öğrenme oranı, L2 katsayısı, her bölmede değerlendirilen özellik oranı, yaprak başına en az örnek ve kutu sayısıdır. Dış testte single sütunu tohum 42 ile seçilen tek modeli, prediction sütunu aynı ayardaki 42–48 tohumlarının olasılık ortalamasını gösterir. Başlangıç modeli seçilirse tek model kullanılır. Dış test verilerine göre parametre seçilmez.
+
+runs altındaki hgb-opt-record dizininde inner_1.csv ile inner_5.csv arasındaki dosyalar seçim puanlarını tutar. inner_full.csv tüm kayıtlarla üretilecek modelin ayar seçimi içindir. Bu puanlar test sonucu değildir. metrics.json içindeki folds ve full alanları sırasıyla aday numarası ve yineleme sayısı çiftlerini içerir. Tam veriyle eğitilmiş model değerlendirme dışında tutulur. test_hgb son tamamlanmış deneyde seçimlerin, tahminlerin ve kayıtlı modelin tutarlılığını sınar.
