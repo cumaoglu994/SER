@@ -1,0 +1,13 @@
+speaker,pair,pick,inner_routed,outer_routed,off,selected,uniform,multiview,raw,speed
+1157,sad_calm,uniform,494,5,382,374,384,376,374,364
+1157,happy_angry,uniform,203,24,172,170,173,170,166,173
+1234,sad_calm,off,436,106,342,337,338,340,337,326
+1234,happy_angry,off,168,19,148,148,145,145,142,147
+1358,sad_calm,off,361,86,284,269,282,279,283,270
+1358,happy_angry,off,225,69,206,205,203,203,200,201
+1984,sad_calm,selected,383,136,309,312,305,301,298,291
+1984,happy_angry,speed,205,90,179,179,179,178,178,181
+6783,sad_calm,multiview,382,135,290,298,298,299,290,294
+6783,happy_angry,off,218,19,184,182,175,174,173,175
+7895,sad_calm,off,453,41,365,364,361,360,365,348
+7895,happy_angry,off,244,34,214,212,205,205,205,207
