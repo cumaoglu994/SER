@@ -1,0 +1,7 @@
+speaker,n,primary,specialist,enabled,inner_n,inner_primary,inner_specialist,control_standard,nested_main,nested_expert,nested
+1157,150,all_weak,control_plus_weak,False,1585,1293,1292,136,146,146,146
+1234,328,all_weak,control_plus_weak,False,1407,1165,1164,263,272,273,272
+1358,328,all_weak,base_hubert_wavlm_xlsr_weak,False,1407,1183,1179,267,265,263,265
+1984,328,all_weak,base_hubert_wavlm_xlsr_weak,False,1407,1175,1172,262,273,272,273
+6783,328,all_standard,all_weak,True,1407,1146,1153,274,277,278,278
+7895,273,all_weak,control_wavlm_weak,False,1462,1224,1222,202,209,206,209

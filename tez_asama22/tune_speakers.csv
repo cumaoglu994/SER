@@ -1,0 +1,7 @@
+speaker,n,primary,specialist,enabled,inner_n,inner_primary,inner_specialist
+1157,150,both_middle_0.1,no_wavlm_0.04,False,1585,1297,1295
+1234,328,xlsr4_0.04,base2_0.1,True,1407,1174,1179
+1358,328,both_middle_0.015,no_wavlm_0.015,False,1407,1199,1196
+1984,328,xlsr2_0.04,balanced_0.04,False,1407,1183,1181
+6783,328,no_hubert_0.04,both_late_0.005,True,1407,1151,1159
+7895,273,mu_0.1,xlsr2_0.04,True,1462,1232,1233
